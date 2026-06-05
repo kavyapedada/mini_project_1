@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Virtual Classroom Planner</title>
+<style>
+body{
+font-family:Arial;
+background:#f4f6f9;
+margin:0
+}
+.dark{
+background:#222;
+color:#fff
+}
+header{
+    background:#007bff;
+    color:#fff;
+    padding:15px;
+    text-align:center
+}
+.card{
+    background:#fff;
+    margin:15px;
+    padding:15px;
+    border-radius:10px;
+    box-shadow:0 0 5px #999
+}
+.dark .card{
+    background:#333
+}
+input,select,button{
+    width:100%;
+    padding:8px;
+    margin:5px 
+}
+button{
+    background:#007bff;
+    color:#fff;
+    border:0
+}
+table{
+    width:100%;
+    border-collapse:collapse
+}
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:10px
+    }
+</style>
+</head>
+<body>
+<header>
+<h1>Virtual Classroom Schedule Planner</h1>
+</header>
+<div class="grid">
+<div class="card">
+<h3>Total Classes</h3>
+<p id="count">0</p>
+</div>
+<div class="card">
+<h3>Teachers</h3>
+<p id="teachers">0</p>
+</div>
+<div class="card">
+<h3>Batches</h3>
+<p id="batches">0</p>
+</div>
+</div>
+<div class="card">
+<h2>Add Class</h2>
+<input id="sub" placeholder="Subject">
+<input id="teach" placeholder="Teacher">
+<input id="batch" placeholder="Batch">
+<select id="day">
+<option>Monday</option>
+<option>Tuesday</option>
+<option>Wednesday</option>
+<option>Thursday</option>
+<option>Friday</option>
+</select>
+<input type="time" id="st">
+<input type="time" id="et">
+<button onclick="addClass()">Add Class</button>
+</div>
+<div class="card">
+<h2>Weekly Timetable</h2>
+<table id="tbl">
+<tr>
+<th>Subject</th>
+<th>Teacher</th>
+<th>Batch</th>
+<th>Day</th>
+<th>Start</th>
+<th>End</th>
+</tr>
+</table>
+</div>
+<script>
+let data=JSON.parse(localStorage.getItem("classes"))||[];
+function addClass(){
+let s=sub.value,
+t=teach.value,
+b=batch.value,
+d=day.value,
+stt=st.value,
+ett=et.value;
+if(!s||!t||!b)
+return alert("Fill all fields");
+if(stt>=ett)
+return alert("Invalid Time");
+if(data.some(x=>x.d==d&&stt<x.et&&ett>x.st))
+return alert("⚠️ Conflict Detected");
+data.push({
+s:s,
+t:t,
+b:b,
+d:d,
+st:stt,
+et:ett
+});
+localStorage.setItem(
+"classes",
+JSON.stringify(data)
+);
+load();
+}
+function load(){
+tbl.innerHTML=
+`<tr>
+<th>Subject</th>
+<th>Teacher</th>
+<th>Batch</th>
+<th>Day</th>
+<th>Start</th>
+<th>End</th>
+</tr>`;
+let T=[],
+B=[];
+data.forEach(x=>{
+tbl.innerHTML+=
+`<tr>
+<td>${x.s}</td>
+<td>${x.t}</td>
+<td>${x.b}</td>
+<td>${x.d}</td>
+<td>${x.st}</td>
+<td>${x.et}</td>
+</tr>`;
+if(!T.includes(x.t))T.push(x.t);
+if(!B.includes(x.b))B.push(x.b);
+});
+count.innerText=data.length;
+teachers.innerText=T.length;
+batches.innerText=B.length;
+}
+load();
+</script>
+</body>
+</html>
